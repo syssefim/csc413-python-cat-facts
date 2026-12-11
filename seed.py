@@ -1,6 +1,6 @@
 import sqlite3
 
-conn = sqlite3.connect("facts.db")
+conn = sqlite3.connect("catfacts.db")
 
 
 cat_facts = [
@@ -35,3 +35,7 @@ conn.executemany(
 
 conn.commit()
 conn.close()
+
+
+
+print("🌱 Seeded db successfully...")

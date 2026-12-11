@@ -13,7 +13,7 @@ app = Flask(__name__)
 
 @app.route("/facts")
 def get_all_facts():
-    conn = sqlite3.connect("facts.db")
+    conn = sqlite3.connect("catfacts.db")
     cat_facts = conn.execute("SELECT id, fact FROM facts;").fetchall()
     conn.close()
 
@@ -25,7 +25,7 @@ def get_all_facts():
 
 @app.route("/facts/<id>")
 def get_facts_by_id(id):
-    conn = sqlite3.connect("facts.db")
+    conn = sqlite3.connect("catfacts.db")
     cat_fact = conn.execute("SELECT id, fact FROM facts WHERE id == ?", (id,)).fetchone()
     conn.close()
 
@@ -49,7 +49,7 @@ def create_fact():
     if not cat_fact_to_add or not cat_fact_to_add.strip():
         return {"error": "a cat fact is required 😾"}, 400
 
-    conn = sqlite3.connect("facts.db")
+    conn = sqlite3.connect("catfacts.db")
 
     try:
         conn.execute("INSERT INTO facts (fact) VALUES (?)", (cat_fact_to_add,))
@@ -64,10 +64,25 @@ def create_fact():
 
 
 
-
+# To test:
+# curl -i -X DELETE http://localhost:6767/facts/3
 @app.route("/facts/<id>", methods=["DELETE"])
-def delete_fact():
-    return 'successfully deleted fact ;D'
+def delete_fact(id):
+    conn = sqlite3.connect("catfacts.db")
+    cursor = conn.execute("DELETE FROM facts WHERE id == ?", (id,))
+    conn.commit()
+    conn.close()
+
+
+    if cursor.rowcount == 0:
+        return {"error": "cat fact not found 😿"}, 404
+    return {"success": "cat fact deleted"}, 200
+
+
+
+
+
+
 
 
 
